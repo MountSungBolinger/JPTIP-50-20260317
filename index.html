@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日文五十音學習小工具</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: #f6f8fb;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+    .subtitle {
+      color: #6b7280;
+      margin: 0;
+    }
+    .card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .btn-row, .group-row, .tab-row, .option-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button {
+      border: 1px solid #d1d5db;
+      background: white;
+      color: #111827;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button.active {
+      background: #111827;
+      color: white;
+      border-color: #111827;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+    .grid-kana {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+    }
+    .kana-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 18px 12px;
+      text-align: center;
+      background: #fff;
+    }
+    .kana-char {
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .kana-roman, .muted {
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .center {
+      text-align: center;
+    }
+    .big-char {
+      font-size: 86px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .flashcard {
+      max-width: 420px;
+      margin: 0 auto;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e5e7eb;
+      border-radius: 28px;
+      background: #fff;
+      cursor: pointer;
+      padding: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      font-size: 16px;
+    }
+    .input-row {
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+    .input-row button { white-space: nowrap; }
+    .progress-wrap {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #2563eb;
+      width: 0%;
+    }
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .option-grid button {
+      min-height: 56px;
+      font-size: 18px;
+      border-radius: 18px;
+    }
+    .hidden { display: none; }
+    .score {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      color: #4b5563;
+      margin-top: 4px;
+    }
+    .vocab-box {
+      text-align: center;
+      border: 1px solid #e5e7eb;
+      border-radius: 24px;
+      padding: 28px 20px;
+      background: #fff;
+      margin-bottom: 14px;
+    }
+    .vocab-word {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 10px 0;
+    }
+    .category {
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .result-text {
+      text-align: center;
+      font-weight: 700;
+      min-height: 24px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) {
+      .container { padding: 16px; }
+      h1 { font-size: 26px; }
+      .big-char { font-size: 68px; }
+      .option-grid { grid-template-columns: 1fr; }
+      .input-row { flex-direction: column; }
+      .vocab-word { font-size: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>日文五十音學習小工具</h1>
+        <p class="subtitle">可切換平假名／片假名，附帶練習與生活單字遊戲。</p>
+      </div>
+      <div class="btn-row" id="scriptButtons">
+        <button class="active" data-script="hiragana">平假名</button>
+        <button data-script="katakana">片假名</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">練習範圍</div>
+      <div class="group-row" id="groupButtons"></div>
+    </div>
+
+    <div class="card">
+      <div class="tab-row" id="tabButtons">
+        <button class="tab-btn active" data-tab="chart">五十音表</button>
+        <button class="tab-btn" data-tab="flashcard">翻卡</button>
+        <button class="tab-btn" data-tab="quiz">拼音測驗</button>
+        <button class="tab-btn" data-tab="match">配對遊戲</button>
+        <button class="tab-btn" data-tab="vocab">生活單字</button>
+      </div>
+    </div>
+
+    <div id="tab-chart" class="card tab-panel">
+      <div class="section-title">五十音總覽</div>
+      <div class="grid-kana" id="kanaGrid"></div>
+    </div>
+
+    <div id="tab-flashcard" class="card tab-panel hidden">
+      <div class="section-title">翻卡記憶</div>
+      <div class="flashcard center" id="flashcardBox"></div>
+      <div class="center" style="margin-top:14px;">
+        <button id="nextFlashcardBtn">下一張</button>
+      </div>
+    </div>
+
+    <div id="tab-quiz" class="card tab-panel hidden">
+      <div class="section-title">拼音測驗</div>
+      <div class="center big-char" id="quizChar"></div>
+      <p class="center muted">請輸入羅馬拼音</p>
+      <div class="input-row">
+        <input id="quizInput" placeholder="例如 shi" />
+        <button id="submitQuizBtn">提交</button>
+      </div>
+      <div class="result-text" id="quizResult"></div>
+      <div class="progress-wrap">
+        <div class="score">
+          <span id="quizScoreText">得分 0 / 0</span>
+          <span id="quizAccuracyText">正確率 0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="quizProgress"></div></div>
+      </div>
+      <div class="center" style="margin-top:14px;">
+        <button id="nextQuizBtn">下一題</button>
+      </div>
+    </div>
+
+    <div id="tab-match" class="card tab-panel hidden">
+      <div class="section-title">配對遊戲</div>
+      <div class="center big-char" id="matchChar"></div>
+      <p class="center muted">選出正確拼音</p>
+      <div class="option-grid" id="matchOptions"></div>
+      <div class="center" style="margin-top:14px; font-weight:700;">目前連續答對：<span id="matchScore">0</span></div>
+    </div>
+
+    <div id="tab-vocab" class="card tab-panel hidden">
+      <div class="section-title">生活單字遊戲</div>
+      <div class="btn-row" style="justify-content:center; margin-bottom:14px;">
+        <button class="active" data-vocab-mode="meaning">看日文選中文</button>
+        <button data-vocab-mode="reading">看日文選讀音</button>
+      </div>
+      <div class="vocab-box">
+        <div class="category" id="vocabCategory"></div>
+        <div class="vocab-word" id="vocabWord"></div>
+        <div class="muted" id="vocabHint"></div>
+      </div>
+      <div class="option-grid" id="vocabOptions"></div>
+      <div class="progress-wrap">
+        <div class="score">
+          <span id="vocabScoreText">得分 0 / 0</span>
+          <span id="vocabAccuracyText">正確率 0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="vocabProgress"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const kanaData = [
+      ["あ", "ア", "a"], ["い", "イ", "i"], ["う", "ウ", "u"], ["え", "エ", "e"], ["お", "オ", "o"],
+      ["か", "カ", "ka"], ["き", "キ", "ki"], ["く", "ク", "ku"], ["け", "ケ", "ke"], ["こ", "コ", "ko"],
+      ["さ", "サ", "sa"], ["し", "シ", "shi"], ["す", "ス", "su"], ["せ", "セ", "se"], ["そ", "ソ", "so"],
+      ["た", "タ", "ta"], ["ち", "チ", "chi"], ["つ", "ツ", "tsu"], ["て", "テ", "te"], ["と", "ト", "to"],
+      ["な", "ナ", "na"], ["に", "ニ", "ni"], ["ぬ", "ヌ", "nu"], ["ね", "ネ", "ne"], ["の", "ノ", "no"],
+      ["は", "ハ", "ha"], ["ひ", "ヒ", "hi"], ["ふ", "フ", "fu"], ["へ", "ヘ", "he"], ["ほ", "ホ", "ho"],
+      ["ま", "マ", "ma"], ["み", "ミ", "mi"], ["む", "ム", "mu"], ["め", "メ", "me"], ["も", "モ", "mo"],
+      ["や", "ヤ", "ya"], ["ゆ", "ユ", "yu"], ["よ", "ヨ", "yo"],
+      ["ら", "ラ", "ra"], ["り", "リ", "ri"], ["る", "ル", "ru"], ["れ", "レ", "re"], ["ろ", "ロ", "ro"],
+      ["わ", "ワ", "wa"], ["を", "ヲ", "wo"], ["ん", "ン", "n"]
+    ];
+
+    const groups = [
+      { name: "母音", chars: ["a", "i", "u", "e", "o"] },
+      { name: "K 行", chars: ["ka", "ki", "ku", "ke", "ko"] },
+      { name: "S 行", chars: ["sa", "shi", "su", "se", "so"] },
+      { name: "T 行", chars: ["ta", "chi", "tsu", "te", "to"] },
+      { name: "N 行", chars: ["na", "ni", "nu", "ne", "no"] },
+      { name: "H 行", chars: ["ha", "hi", "fu", "he", "ho"] },
+      { name: "M 行", chars: ["ma", "mi", "mu", "me", "mo"] },
+      { name: "Y 行", chars: ["ya", "yu", "yo"] },
+      { name: "R 行", chars: ["ra", "ri", "ru", "re", "ro"] },
+      { name: "W/ん", chars: ["wa", "wo", "n"] }
+    ];
+
+    const vocabData = [
+      { word: "みず", reading: "mizu", meaning: "水", category: "菜單", hint: "餐廳最常見的基本飲品" },
+      { word: "おちゃ", reading: "ocha", meaning: "茶", category: "菜單", hint: "日本很常見的飲料" },
+      { word: "ごはん", reading: "gohan", meaning: "飯／餐", category: "菜單", hint: "白飯或一餐都可能用這個字" },
+      { word: "にく", reading: "niku", meaning: "肉", category: "菜單", hint: "燒肉店很常看到" },
+      { word: "さかな", reading: "sakana", meaning: "魚", category: "菜單", hint: "海鮮類常見單字" },
+      { word: "やさい", reading: "yasai", meaning: "蔬菜", category: "菜單", hint: "健康餐很常出現" },
+      { word: "たまご", reading: "tamago", meaning: "蛋", category: "菜單", hint: "玉子燒的玉子" },
+      { word: "えき", reading: "eki", meaning: "車站", category: "旅遊", hint: "搭電車一定會用到" },
+      { word: "でぐち", reading: "deguchi", meaning: "出口", category: "旅遊", hint: "在車站或百貨公司常見" },
+      { word: "いりぐち", reading: "iriguchi", meaning: "入口", category: "旅遊", hint: "跟出口相反" },
+      { word: "きっぷ", reading: "kippu", meaning: "車票", category: "旅遊", hint: "搭車前會買的東西" },
+      { word: "くうこう", reading: "kuukou", meaning: "機場", category: "旅遊", hint: "出國時常見地點" },
+      { word: "といれ", reading: "toire", meaning: "廁所", category: "旅遊", hint: "問路超實用單字" },
+      { word: "やすみ", reading: "yasumi", meaning: "休息／休假", category: "告示", hint: "店門口公告很常出現" },
+      { word: "ほんじつ", reading: "honjitsu", meaning: "本日", category: "告示", hint: "公告開頭常見用語" },
+      { word: "ちゅうい", reading: "chuui", meaning: "注意", category: "告示", hint: "警示牌常看到" },
+      { word: "きんえん", reading: "kinen", meaning: "禁菸", category: "告示", hint: "公共場所常見標示" },
+      { word: "おしらせ", reading: "oshirase", meaning: "通知／公告", category: "告示", hint: "店家公告常見標題" }
+    ];
+
+    const state = {
+      script: 'hiragana',
+      selectedGroups: new Set(groups.map(g => g.name)),
+      activeTab: 'chart',
+      flashcardFlipped: false,
+      flashcard: kanaData[0],
+      quizItem: kanaData[1],
+      quizScore: 0,
+      quizTotal: 0,
+      matchItem: kanaData[2],
+      matchOptions: [],
+      matchScore: 0,
+      vocabMode: 'meaning',
+      vocabItem: vocabData[0],
+      vocabOptions: [],
+      vocabScore: 0,
+      vocabTotal: 0
+    };
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+    function getFilteredKana() {
+      const allowed = groups.filter(g => state.selectedGroups.has(g.name)).flatMap(g => g.chars);
+      return kanaData.filter(item => allowed.includes(item[2]));
+    }
+    function displayKana(item) {
+      return state.script === 'hiragana' ? item[0] : item[1];
+    }
+    function makeKanaOptions(correct, pool) {
+      const others = shuffle(pool.filter(x => x[2] !== correct[2])).slice(0, 3);
+      return shuffle([correct, ...others]);
+    }
+    function makeVocabOptions(correct, mode) {
+      const key = mode === 'meaning' ? 'meaning' : 'reading';
+      const others = shuffle(vocabData.filter(x => x[key] !== correct[key])).slice(0, 3);
+      return shuffle([correct, ...others]);
+    }
+    function nextFlashcard() {
+      const pool = getFilteredKana();
+      state.flashcard = randomItem(pool.length ? pool : kanaData);
+      state.flashcardFlipped = false;
+      renderFlashcard();
+    }
+    function nextQuiz() {
+      const pool = getFilteredKana();
+      state.quizItem = randomItem(pool.length ? pool : kanaData);
+      document.getElementById('quizInput').value = '';
+      document.getElementById('quizResult').textContent = '';
+      renderQuiz();
+    }
+    function nextMatch() {
+      const pool = getFilteredKana();
+      const source = pool.length ? pool : kanaData;
+      state.matchItem = randomItem(source);
+      state.matchOptions = makeKanaOptions(state.matchItem, source);
+      renderMatch();
+    }
+    function nextVocab() {
+      state.vocabItem = randomItem(vocabData);
+      state.vocabOptions = makeVocabOptions(state.vocabItem, state.vocabMode);
+      renderVocab();
+    }
+
+    function renderGroups() {
+      const box = document.getElementById('groupButtons');
+      box.innerHTML = '';
+      groups.forEach(group => {
+        const btn = document.createElement('button');
+        btn.textContent = group.name;
+        if (state.selectedGroups.has(group.name)) btn.classList.add('active');
+        btn.onclick = () => {
+          if (state.selectedGroups.has(group.name)) state.selectedGroups.delete(group.name);
+          else state.selectedGroups.add(group.name);
+          renderGroups();
+          renderKanaGrid();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderKanaGrid() {
+      const grid = document.getElementById('kanaGrid');
+      const pool = getFilteredKana();
+      const data = pool.length ? pool : kanaData;
+      grid.innerHTML = data.map(item => `
+        <div class="kana-box">
+          <div class="kana-char">${displayKana(item)}</div>
+          <div class="kana-roman">${item[2]}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById('flashcardBox');
+      if (!state.flashcardFlipped) {
+        box.innerHTML = `
+          <div>
+            <div class="big-char">${displayKana(state.flashcard)}</div>
+            <div class="muted" style="margin-top:12px;">點一下看答案</div>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <div>
+            <div style="font-size:54px; font-weight:800;">${state.flashcard[2]}</div>
+            <div class="muted" style="margin-top:12px; font-size:16px;">${state.flashcard[0]} / ${state.flashcard[1]}</div>
+          </div>`;
+      }
+    }
+
+    function renderQuiz() {
+      document.getElementById('quizChar').textContent = displayKana(state.quizItem);
+      const accuracy = state.quizTotal ? Math.round(state.quizScore / state.quizTotal * 100) : 0;
+      document.getElementById('quizScoreText').textContent = `得分 ${state.quizScore} / ${state.quizTotal}`;
+      document.getElementById('quizAccuracyText').textContent = `正確率 ${accuracy}%`;
+      document.getElementById('quizProgress').style.width = `${accuracy}%`;
+    }
+
+    function renderMatch() {
+      document.getElementById('matchChar').textContent = displayKana(state.matchItem);
+      document.getElementById('matchScore').textContent = state.matchScore;
+      const box = document.getElementById('matchOptions');
+      box.innerHTML = '';
+      state.matchOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt[2];
+        btn.onclick = () => {
+          if (opt[2] === state.matchItem[2]) state.matchScore += 1;
+          else state.matchScore = 0;
+          nextMatch();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderVocabModeButtons() {
+      document.querySelectorAll('[data-vocab-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.vocabMode === state.vocabMode);
+      });
+    }
+
+    function renderVocab() {
+      document.getElementById('vocabCategory').textContent = state.vocabItem.category;
+      document.getElementById('vocabWord').textContent = state.vocabItem.word;
+      document.getElementById('vocabHint').textContent = `提示：${state.vocabItem.hint}`;
+      const box = document.getElementById('vocabOptions');
+      box.innerHTML = '';
+      state.vocabOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = state.vocabMode === 'meaning' ? opt.meaning : opt.reading;
+        btn.onclick = () => {
+          const correct = state.vocabMode === 'meaning'
+            ? opt.meaning === state.vocabItem.meaning
+            : opt.reading === state.vocabItem.reading;
+          state.vocabTotal += 1;
+          if (correct) state.vocabScore += 1;
+          nextVocab();
+        };
+        box.appendChild(btn);
+      });
+      const accuracy = state.vocabTotal ? Math.round(state.vocabScore / state.vocabTotal * 100) : 0;
+      document.getElementById('vocabScoreText').textContent = `得分 ${state.vocabScore} / ${state.vocabTotal}`;
+      document.getElementById('vocabAccuracyText').textContent = `正確率 ${accuracy}%`;
+      document.getElementById('vocabProgress').style.width = `${accuracy}%`;
+      renderVocabModeButtons();
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.getElementById(`tab-${state.activeTab}`).classList.remove('hidden');
+    }
+
+    function renderScripts() {
+      document.querySelectorAll('[data-script]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.script === state.script);
+      });
+      renderKanaGrid();
+      renderFlashcard();
+      renderQuiz();
+      renderMatch();
+    }
+
+    document.querySelectorAll('[data-script]').forEach(btn => {
+      btn.onclick = () => {
+        state.script = btn.dataset.script;
+        renderScripts();
+      };
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.activeTab = btn.dataset.tab;
+        renderTabs();
+      };
+    });
+
+    document.querySelectorAll('[data-vocab-mode]').forEach(btn => {
+      btn.onclick = () => {
+        state.vocabMode = btn.dataset.vocabMode;
+        nextVocab();
+      };
+    });
+
+    document.getElementById('flashcardBox').onclick = () => {
+      state.flashcardFlipped = !state.flashcardFlipped;
+      renderFlashcard();
+    };
+    document.getElementById('nextFlashcardBtn').onclick = nextFlashcard;
+    document.getElementById('nextQuizBtn').onclick = nextQuiz;
+    document.getElementById('submitQuizBtn').onclick = () => {
+      const input = document.getElementById('quizInput').value.trim().toLowerCase();
+      state.quizTotal += 1;
+      if (input === state.quizItem[2]) {
+        state.quizScore += 1;
+        document.getElementById('quizResult').textContent = '正確';
+      } else {
+        document.getElementById('quizResult').textContent = `錯誤，答案是 ${state.quizItem[2]}`;
+      }
+      renderQuiz();
+    };
+    document.getElementById('quizInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('submitQuizBtn').click();
+    });
+
+    state.flashcard = randomItem(kanaData);
+    state.quizItem = randomItem(kanaData);
+    nextMatch();
+    nextVocab();
+    renderGroups();
+    renderScripts();
+    renderTabs();
+  </script>
+</body>
+</html>
